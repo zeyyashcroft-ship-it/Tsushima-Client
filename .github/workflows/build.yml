@@ -2,21 +2,14 @@ name: build
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '9.2.1' }
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Build
-        run: |
-          if [ -f tsushima-client-v5.zip ]; then unzip -oq tsushima-client-v5.zip; fi
-          SCRIPT=$(find . -name convert_video.sh -print -quit)
-          if [ -z "$SCRIPT" ]; then echo "Proyek tidak ditemukan. Isi repo:"; find . -not -path './.git*'; exit 1; fi
-          cd "$(dirname "$SCRIPT")/.."
-          bash tools/convert_video.sh
-          gradle build --stacktrace
-      - uses: actions/upload-artifact@v4
-        with: { name: tsushima-client, path: '**/build/libs/*.jar' }
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: '25'
+      - run: chmod +x gradlew && ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tsushima-jar
