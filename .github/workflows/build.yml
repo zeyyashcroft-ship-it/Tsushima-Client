@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Ekstrak zip
-        run: if [ -f tsushima-tahap1.zip ]; then unzip -o tsushima-tahap1.zip; fi
+        run: for f in tsushima-tahap*.zip; do if [ -f "$f" ]; then unzip -o "$f"; fi; done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
