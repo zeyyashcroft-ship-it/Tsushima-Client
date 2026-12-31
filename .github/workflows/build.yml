@@ -9,7 +9,20 @@ jobs:
         with:
           distribution: microsoft
           java-version: '25'
-      - run: chmod +x gradlew && ./gradlew build --stacktrace
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.9.4'
+      - name: build
+        run: |
+          if [ ! -f build.gradle ]; then
+            Z=$(ls tsushima-client*.zip 2>/dev/null | sort -V | tail -n1)
+            if [ -n "$Z" ]; then unzip -oq "$Z" -d proyek; fi
+          fi
+          F=$(find . -name build.gradle | head -n1)
+          if [ -z "$F" ]; then echo "build.gradle tidak ditemukan"; ls -R; exit 1; fi
+          cd "$(dirname "$F")"
+          gradle build --stacktrace
       - uses: actions/upload-artifact@v7
         with:
           name: tsushima-jar
+          path: '**/build/libs/*.jar'
