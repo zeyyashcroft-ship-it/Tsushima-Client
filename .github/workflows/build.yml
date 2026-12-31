@@ -12,7 +12,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Build
         run: |
-          if [ -f tsushima-client.zip ]; then unzip -oq tsushima-client.zip; fi
+          if [ -f tsushima-client-v5.zip ]; then unzip -oq tsushima-client-v5.zip; fi
           SCRIPT=$(find . -name convert_video.sh -print -quit)
           if [ -z "$SCRIPT" ]; then echo "Proyek tidak ditemukan. Isi repo:"; find . -not -path './.git*'; exit 1; fi
           cd "$(dirname "$SCRIPT")/.."
