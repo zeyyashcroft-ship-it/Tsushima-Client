@@ -1,28 +1,21 @@
-name: build
+name: Build Tsushima
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v4
+      - name: Ekstrak zip
+        run: if [ -f tsushima-tahap1.zip ]; then unzip -o tsushima-tahap1.zip; fi
+      - uses: actions/setup-java@v4
         with:
-          distribution: microsoft
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v6
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.9.4'
-      - name: build
-        run: |
-          if [ ! -f build.gradle ]; then
-            Z=$(ls tsushima-client*.zip 2>/dev/null | sort -V | tail -n1)
-            if [ -n "$Z" ]; then unzip -oq "$Z" -d proyek; fi
-          fi
-          F=$(find . -name build.gradle | head -n1)
-          if [ -z "$F" ]; then echo "build.gradle tidak ditemukan"; ls -R; exit 1; fi
-          cd "$(dirname "$F")"
-          gradle build --stacktrace
-      - uses: actions/upload-artifact@v7
+          gradle-version: 9.2.1
+      - run: gradle build --stacktrace
+      - uses: actions/upload-artifact@v4
         with:
           name: tsushima-jar
-          path: '**/build/libs/*.jar'
+          path: build/libs/*.jar
